@@ -1239,12 +1239,19 @@
           </div>
 
           <!-- Inquiry Composer -->
-          <form id="inquiry-form" class="pt-3 border-t border-[var(--border)] space-y-2.5">
-            <label for="inquiry-msg" class="block text-xs font-semibold text-[var(--foreground)]">Send Adoption Inquiry to ${escapeHtml(dog.orgName)}</label>
+          <form id="inquiry-form" class="pt-3 border-t border-[var(--border)] space-y-3">
+            <div class="eh-surface rounded-xl p-3 space-y-1.5 text-xs">
+              <div class="font-semibold text-[var(--foreground)]">How Adoption Inquiries Work</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">
+                <strong>EskieHaven does not send automatic emails behind the scenes.</strong>
+                Draft your message below, then click <strong>Copy &amp; Open Source Page</strong> to paste it into <strong>${escapeHtml(dog.orgName)}</strong>'s adoption form, or click <strong>Open in Email App</strong> to launch a pre-filled email in your own mail client.
+              </p>
+            </div>
+            <label for="inquiry-msg" class="block text-xs font-semibold text-[var(--foreground)]">Draft Your Message for ${escapeHtml(dog.orgName)}</label>
             <textarea id="inquiry-msg" rows="3" class="eh-input w-full p-2.5 rounded-lg text-xs">${escapeHtml(defaultMsg)}</textarea>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" id="btn-copy-inquiry" class="eh-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Copy Inquiry Text</button>
-              <button type="submit" class="eh-btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold">Send Adoption Inquiry</button>
+              <button type="button" id="btn-open-mailto" class="eh-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Open in Email App</button>
+              <button type="submit" class="eh-btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold">Copy &amp; Open Source Page ↗</button>
             </div>
           </form>
         </div>
@@ -1257,15 +1264,19 @@
         toggleSave(dog.id);
         openDetailModal(dog.id);
       };
-      document.getElementById("btn-copy-inquiry").onclick = () => {
+      document.getElementById("btn-open-mailto").onclick = () => {
         const txt = document.getElementById("inquiry-msg").value;
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-        showToast("Inquiry message copied to clipboard!");
+        const to = String(dog.orgName || "").includes("Eskie Rescuers United") ? "contact@eskierescuers.org" : "";
+        const subj = `Adoption Inquiry: ${dog.name} (${dog.breedLabel})`;
+        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(txt)}`;
+        showToast(to ? `Opening email draft to ${to}` : "Opening pre-filled email draft in your mail app");
       };
       document.getElementById("inquiry-form").onsubmit = (e) => {
         e.preventDefault();
-        modal.classList.add("hidden");
-        showToast(`Inquiry drafted for ${dog.name} (${dog.orgName})!`);
+        const txt = document.getElementById("inquiry-msg").value;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        window.open(safeSourceUrl(dog), "_blank", "noopener,noreferrer");
+        showToast(`Message copied — paste it on ${dog.orgName}'s source page!`);
       };
     }
 

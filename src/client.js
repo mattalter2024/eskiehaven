@@ -797,18 +797,63 @@ function openDetailModal(id) {
         <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)]">${dog.goodCats ? '✓ Good w/ Cats' : 'No Cats Recommended'}</span>
       </div>
 
-      <form id="inquiry-form" class="pt-3 border-t border-[var(--border)] space-y-2.5">
-        <label for="inquiry-msg" class="block text-xs font-semibold text-[var(--foreground)]">Send Adoption Inquiry to ${escapeHtml(dog.orgName)}</label>
+      <form id="inquiry-form" class="pt-3 border-t border-[var(--border)] space-y-3">
+        <div class="eh-surface rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="font-semibold text-[var(--foreground)]">How Adoption Inquiries Work</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            <strong>EskieHaven does not send automatic emails behind the scenes.</strong>
+            Instead, you can (1) save this draft to your private <strong>My Inquiries</strong> tracker, and (2) deliver it directly to <strong>${escapeHtml(dog.orgName)}</strong> by clicking <strong>Copy &amp; Open Source Page</strong> (to paste into their adoption form) or <strong>Open in Email App</strong> (launches your email client pre-filled).
+          </p>
+        </div>
+
+        <label for="inquiry-msg" class="block text-xs font-semibold text-[var(--foreground)]">Draft Your Message for ${escapeHtml(dog.orgName)}</label>
         <textarea id="inquiry-msg" required maxlength="1500" rows="3" class="eh-input w-full p-2.5 rounded-lg text-xs">${escapeHtml(defaultMsg)}</textarea>
+
+        <div id="inquiry-saved-banner" class="hidden badge-verified rounded-xl p-3 space-y-2 text-xs">
+          <div><strong>✓ Draft saved to My Inquiries</strong> (not emailed automatically). Ready to deliver your inquiry now:</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-saved-copy-open" class="eh-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Copy Message &amp; Open Source Page ↗</button>
+            <button type="button" id="btn-saved-mailto" class="eh-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Open in Email App</button>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" id="btn-copy-inquiry" class="eh-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Copy Inquiry Text</button>
-          <button type="submit" class="eh-btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold">Send &amp; Save Inquiry</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-copy-open-source" class="eh-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Copy &amp; Open Source Page ↗</button>
+            <button type="button" id="btn-open-mailto" class="eh-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Open in Email App</button>
+          </div>
+          <button type="submit" class="eh-btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold">Save Inquiry Draft</button>
         </div>
       </form>
     </div>
   `;
 
   modal.classList.remove('hidden');
+
+  const contactEmailForDog = (d) => {
+    if (String(d.orgName || '').includes('Eskie Rescuers United')) return 'contact@eskierescuers.org';
+    return '';
+  };
+
+  const buildMailtoHref = (d, msgText) => {
+    const to = contactEmailForDog(d);
+    const subject = `Adoption Inquiry: ${d.name} (${d.breedLabel})`;
+    return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msgText)}`;
+  };
+
+  const copyAndOpenSource = () => {
+    const txt = document.getElementById('inquiry-msg').value;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    window.open(srcUrl, '_blank', 'noopener,noreferrer');
+    showToast(`Message copied — paste it on ${srcLabel}`);
+  };
+
+  const launchMailto = () => {
+    const txt = document.getElementById('inquiry-msg').value;
+    const to = contactEmailForDog(dog);
+    window.location.href = buildMailtoHref(dog, txt);
+    showToast(to ? `Opening email draft to ${to}` : 'Opening pre-filled email draft in your mail app');
+  };
 
   document.getElementById('btn-close-detail').onclick = () => modal.classList.add('hidden');
   document.getElementById('detail-save-btn').onclick = async () => {
@@ -826,11 +871,11 @@ function openDetailModal(id) {
       }
     };
   }
-  document.getElementById('btn-copy-inquiry').onclick = () => {
-    const txt = document.getElementById('inquiry-msg').value;
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-    showToast('Inquiry message copied to clipboard');
-  };
+  document.getElementById('btn-copy-open-source').onclick = copyAndOpenSource;
+  document.getElementById('btn-open-mailto').onclick = launchMailto;
+  document.getElementById('btn-saved-copy-open').onclick = copyAndOpenSource;
+  document.getElementById('btn-saved-mailto').onclick = launchMailto;
+
   document.getElementById('inquiry-form').onsubmit = async (e) => {
     e.preventDefault();
     const message = document.getElementById('inquiry-msg').value.trim();
@@ -850,8 +895,8 @@ function openDetailModal(id) {
         distanceMiles: dist,
         createdAt: new Date().toISOString(),
       });
-      modal.classList.add('hidden');
-      showToast(`Inquiry saved & sent for ${dog.name}!`);
+      document.getElementById('inquiry-saved-banner').classList.remove('hidden');
+      showToast(`Saved inquiry draft for ${dog.name} — choose Source Page or Email App to deliver`);
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, 'inquiries');
     }
@@ -862,25 +907,43 @@ function openInquiriesModal() {
   const modal = document.getElementById('inquiries-modal');
   const listEl = document.getElementById('inquiries-list');
   if (myInquiries.length === 0) {
-    listEl.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">You haven't sent any adoption inquiries yet.</p>`;
+    listEl.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">You haven't saved any adoption inquiry drafts yet. Click any American Eskimo to draft and track an inquiry.</p>`;
   } else {
     listEl.innerHTML = myInquiries
-      .map(
-        (inq) => `
-      <div class="eh-surface rounded-xl p-3 space-y-1.5 text-xs">
+      .map((inq) => {
+        const matchedDog = listings.find((d) => d.id === inq.listingId);
+        const srcUrl = matchedDog ? safeSourceUrl(matchedDog) : 'https://heartbandits.com/';
+        const to = String(inq.orgName || '').includes('Eskie Rescuers United') ? 'contact@eskierescuers.org' : '';
+        const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`Adoption Inquiry: ${inq.dogName} (American Eskimo)`)}&body=${encodeURIComponent(inq.message)}`;
+        return `
+      <div class="eh-surface rounded-xl p-3 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <strong class="text-[var(--foreground)]">${escapeHtml(inq.dogName)} · ${escapeHtml(inq.orgName)}</strong>
           <span class="text-[var(--muted-foreground)] tabular-nums">${inq.distanceMiles} mi</span>
         </div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(inq.message)}</p>
-        <div class="flex items-center justify-between pt-1">
-          <span class="text-[var(--muted-foreground)]">${new Date(inq.createdAt).toLocaleDateString()}</span>
+        <div class="text-xs text-[var(--muted-foreground)]">Saved draft (${new Date(inq.createdAt).toLocaleDateString()}) · Not auto-emailed</div>
+        <p class="text-[var(--foreground)] leading-relaxed">${escapeHtml(inq.message)}</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-copy-inquiry="${escapeHtml(inq.id)}" class="eh-btn-secondary px-2.5 py-1 rounded-lg text-xs">Copy Text</button>
+            <a href="${escapeHtml(srcUrl)}" target="_blank" rel="noopener noreferrer" class="eh-btn-secondary px-2.5 py-1 rounded-lg text-xs">Source Page ↗</a>
+            <a href="${escapeHtml(mailto)}" class="eh-btn-secondary px-2.5 py-1 rounded-lg text-xs">Email App</a>
+          </div>
           <button type="button" data-delete-inquiry="${escapeHtml(inq.id)}" class="text-[var(--link)] hover:underline cursor-pointer">Delete</button>
         </div>
       </div>
-    `
-      )
+    `;
+      })
       .join('');
+
+    listEl.querySelectorAll('[data-copy-inquiry]').forEach((btn) => {
+      btn.onclick = () => {
+        const inq = myInquiries.find((x) => x.id === btn.dataset.copyInquiry);
+        if (inq && navigator.clipboard) navigator.clipboard.writeText(inq.message).catch(() => {});
+        showToast('Inquiry text copied to clipboard');
+      };
+    });
+
     listEl.querySelectorAll('[data-delete-inquiry]').forEach((btn) => {
       btn.onclick = async () => {
         const inqId = btn.dataset.deleteInquiry;
