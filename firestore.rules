@@ -1,0 +1,263 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+// Collection: listings
+// Document ID: auto-generated or deterministic seed ID
+// Fields:
+//   - name: string (required, 1..60) - dog's name
+//   - sex: string (required, 'Male' | 'Female')
+//   - ageMonths: int (required, 1..240)
+//   - ageLabel: string (required, 1..40)
+//   - ageGroup: string (required, 'Puppy' | 'Young' | 'Adult' | 'Senior')
+//   - size: string (required, 'Toy' | 'Miniature' | 'Standard')
+//   - weightLbs: number (required, 2..65)
+//   - purebred: bool (required)
+//   - breedLabel: string (required, 1..80)
+//   - source: string (required, 'shelter' | 'rescue' | 'individual' - zero breeders)
+//   - orgName: string (required, 1..100)
+//   - sourceUrl: string (required, valid http/https URL, <= 500)
+//   - sourceLabel: string (required, 1..100)
+//   - city: string (required, 1..60)
+//   - state: string (required, 2-letter uppercase US state code)
+//   - zip: string (required, 5-digit US ZIP code)
+//   - lat: number (required, 18..72)
+//   - lng: number (required, -170..-65)
+//   - fee: number (required, 0..800; individual source capped at 350)
+//   - feeIncludes: string (required, 1..240)
+//   - photoKey: string (required, allowed photo enum)
+//   - fixed, vaccinated, microchipped, houseTrained, goodKids, goodDogs, goodCats: bool (required)
+//   - energy: string (required, 'Low' | 'Moderate' | 'High')
+//   - coatNotes: string (required, 1..240)
+//   - idealHome: string (required, 1..240)
+//   - reason: string (required, 1..600)
+//   - bio: string (required, 1..600)
+//   - notBreederConfirmed: bool (required, must be true)
+//   - isPublic: bool (required, true for published listings)
+//   - ownerId: string (required, immutable, 1..128) - creator UID or 'system-seed'
+//   - createdAt: string (required, immutable, ISO-8601 UTC timestamp)
+//
+// Collection: favorites
+// Document ID: {ownerId}_{listingId}
+// Fields:
+//   - ownerId: string (required, immutable, 1..128)
+//   - listingId: string (required, immutable, single path segment 1..100, references readable listing)
+//   - dogName: string (required, 1..60)
+//   - createdAt: string (required, immutable, ISO-8601 UTC timestamp)
+//
+// Collection: inquiries
+// Document ID: auto-generated
+// Fields:
+//   - ownerId: string (required, immutable, 1..128)
+//   - senderName: string (required, 1..100)
+//   - senderEmail: string (required, immutable, verified auth email, <= 160)
+//   - listingId: string (required, immutable, single path segment 1..100, references readable listing)
+//   - dogName: string (required, immutable, 1..60)
+//   - orgName: string (required, immutable, 1..100)
+//   - message: string (required, 1..1500)
+//   - userLocation: string (required, 1..100)
+//   - distanceMiles: number (required, immutable, 0..6000)
+//   - createdAt: string (required, immutable, ISO-8601 UTC timestamp)
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+// Collection: listings
+//   get/list: public for published listings (isPublic == true) or owner (ownerId == auth.uid)
+//   create:   authenticated user (ownerId == auth.uid, isPublic == true, non-breeder validated)
+//   update:   owner only (ownerId == auth.uid) -> mutable dog details; ownerId & createdAt immutable
+//   delete:   owner only (ownerId == auth.uid)
+//
+// Collection: favorites
+//   get/list: owner only (ownerId == auth.uid)
+//   create:   owner only (ownerId == auth.uid, docId == ownerId + '_' + listingId, public/owned listing)
+//   update:   owner only (ownerId == auth.uid) -> dogName only; ownerId, listingId, createdAt immutable
+//   delete:   owner only (ownerId == auth.uid)
+//
+// Collection: inquiries (contains sender PII)
+//   get/list: owner only (ownerId == auth.uid)
+//   create:   authenticated user (ownerId == auth.uid, verified email match, public/owned listing)
+//   update:   owner only (ownerId == auth.uid) -> message, senderName, userLocation only
+//   delete:   owner only (ownerId == auth.uid)
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidSingleSegmentId(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen && val.matches("^[^/]+$");
+    }
+
+    function isValidIsoDate(val) {
+      return val is string
+        && val.size() >= 20 && val.size() <= 30
+        && val.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z$");
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() <= 160 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && url.size() >= 10 && url.size() <= 500
+        && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isListingReadableByCaller(listingId) {
+      return exists(/databases/$(database)/documents/listings/$(listingId))
+        && (
+          get(/databases/$(database)/documents/listings/$(listingId)).data.isPublic == true
+          || get(/databases/$(database)/documents/listings/$(listingId)).data.ownerId == request.auth.uid
+        );
+    }
+
+    function isValidListing(data) {
+      let allowed = [
+        'name', 'sex', 'ageMonths', 'ageLabel', 'ageGroup', 'size', 'weightLbs',
+        'purebred', 'breedLabel', 'source', 'orgName', 'sourceUrl', 'sourceLabel',
+        'city', 'state', 'zip', 'lat', 'lng', 'fee', 'feeIncludes', 'photoKey',
+        'fixed', 'vaccinated', 'microchipped', 'houseTrained', 'goodKids',
+        'goodDogs', 'goodCats', 'energy', 'coatNotes', 'idealHome', 'reason',
+        'bio', 'notBreederConfirmed', 'isPublic', 'ownerId', 'createdAt'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && isNonEmptyString(data.name, 60)
+        && data.sex in ['Male', 'Female']
+        && data.ageMonths is int && data.ageMonths >= 1 && data.ageMonths <= 240
+        && isNonEmptyString(data.ageLabel, 40)
+        && data.ageGroup in ['Puppy', 'Young', 'Adult', 'Senior']
+        && data.size in ['Toy', 'Miniature', 'Standard']
+        && data.weightLbs is number && data.weightLbs >= 2 && data.weightLbs <= 65
+        && data.purebred is bool
+        && isNonEmptyString(data.breedLabel, 80)
+        && data.source in ['shelter', 'rescue', 'individual']
+        && isNonEmptyString(data.orgName, 100)
+        && isValidUrl(data.sourceUrl)
+        && isNonEmptyString(data.sourceLabel, 100)
+        && isNonEmptyString(data.city, 60)
+        && data.state is string && data.state.matches("^[A-Z]{2}$")
+        && data.zip is string && data.zip.matches("^[0-9]{5}$")
+        && data.lat is number && data.lat >= 18 && data.lat <= 72
+        && data.lng is number && data.lng >= -170 && data.lng <= -65
+        && data.fee is number && data.fee >= 0 && data.fee <= 800
+        && (data.source != 'individual' || data.fee <= 350)
+        && isNonEmptyString(data.feeIncludes, 240)
+        && data.photoKey in ['puppyToy', 'youngMini', 'adultStandard', 'seniorGentle', 'playfulPark', 'mixFluffy', 'porchSnowy', 'couchSweet']
+        && data.fixed is bool
+        && data.vaccinated is bool
+        && data.microchipped is bool
+        && data.houseTrained is bool
+        && data.goodKids is bool
+        && data.goodDogs is bool
+        && data.goodCats is bool
+        && data.energy in ['Low', 'Moderate', 'High']
+        && isNonEmptyString(data.coatNotes, 240)
+        && isNonEmptyString(data.idealHome, 240)
+        && isNonEmptyString(data.reason, 600)
+        && isNonEmptyString(data.bio, 600)
+        && data.notBreederConfirmed is bool && data.notBreederConfirmed == true
+        && data.isPublic is bool
+        && isNonEmptyString(data.ownerId, 128)
+        && isValidIsoDate(data.createdAt);
+    }
+
+    function isValidFavorite(data) {
+      let allowed = ['ownerId', 'listingId', 'dogName', 'createdAt'];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && isNonEmptyString(data.ownerId, 128)
+        && isValidSingleSegmentId(data.listingId, 100)
+        && isNonEmptyString(data.dogName, 60)
+        && isValidIsoDate(data.createdAt);
+    }
+
+    function isValidInquiry(data) {
+      let allowed = [
+        'ownerId', 'senderName', 'senderEmail', 'listingId', 'dogName',
+        'orgName', 'message', 'userLocation', 'distanceMiles', 'createdAt'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.senderName, 100)
+        && isValidEmail(data.senderEmail)
+        && isValidSingleSegmentId(data.listingId, 100)
+        && isNonEmptyString(data.dogName, 60)
+        && isNonEmptyString(data.orgName, 100)
+        && isNonEmptyString(data.message, 1500)
+        && isNonEmptyString(data.userLocation, 100)
+        && data.distanceMiles is number && data.distanceMiles >= 0 && data.distanceMiles <= 6000
+        && isValidIsoDate(data.createdAt);
+    }
+
+    match /listings/{listingId} {
+      allow get, list: if resource.data.isPublic == true
+        || (isAuthenticated() && resource.data.ownerId == request.auth.uid);
+      allow create: if isAuthenticated()
+        && isValidListing(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.isPublic == true;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidListing(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /favorites/{favoriteId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && isValidFavorite(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && favoriteId == request.auth.uid + '_' + request.resource.data.listingId
+        && isListingReadableByCaller(request.resource.data.listingId);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidFavorite(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'listingId', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.auth.token.email_verified == true
+        && isValidInquiry(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.senderEmail == request.auth.token.email
+        && isListingReadableByCaller(request.resource.data.listingId);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidInquiry(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'listingId', 'senderEmail', 'dogName', 'orgName', 'distanceMiles', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

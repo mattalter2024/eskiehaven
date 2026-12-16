@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "Listing": {
+      "title": "American Eskimo Adoption Listing",
+      "description": "An adoptable American Eskimo Dog listed strictly by an animal shelter, 501(c)(3) breed rescue, or screened private owner (never a breeder).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "sex": { "type": "string", "enum": ["Male", "Female"] },
+        "ageMonths": { "type": "integer", "minimum": 1, "maximum": 240 },
+        "ageLabel": { "type": "string", "maxLength": 40 },
+        "ageGroup": { "type": "string", "enum": ["Puppy", "Young", "Adult", "Senior"] },
+        "size": { "type": "string", "enum": ["Toy", "Miniature", "Standard"] },
+        "weightLbs": { "type": "number", "minimum": 2, "maximum": 65 },
+        "purebred": { "type": "boolean" },
+        "breedLabel": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "enum": ["shelter", "rescue", "individual"] },
+        "orgName": { "type": "string", "maxLength": 100 },
+        "sourceUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "sourceLabel": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 60 },
+        "state": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "zip": { "type": "string", "pattern": "^[0-9]{5}$" },
+        "lat": { "type": "number", "minimum": 18, "maximum": 72 },
+        "lng": { "type": "number", "minimum": -170, "maximum": -65 },
+        "fee": { "type": "number", "minimum": 0, "maximum": 800 },
+        "feeIncludes": { "type": "string", "maxLength": 240 },
+        "photoKey": { "type": "string", "enum": ["puppyToy", "youngMini", "adultStandard", "seniorGentle", "playfulPark", "mixFluffy", "porchSnowy", "couchSweet"] },
+        "fixed": { "type": "boolean" },
+        "vaccinated": { "type": "boolean" },
+        "microchipped": { "type": "boolean" },
+        "houseTrained": { "type": "boolean" },
+        "goodKids": { "type": "boolean" },
+        "goodDogs": { "type": "boolean" },
+        "goodCats": { "type": "boolean" },
+        "energy": { "type": "string", "enum": ["Low", "Moderate", "High"] },
+        "coatNotes": { "type": "string", "maxLength": 240 },
+        "idealHome": { "type": "string", "maxLength": 240 },
+        "reason": { "type": "string", "maxLength": 600 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "notBreederConfirmed": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "sex", "ageMonths", "ageLabel", "ageGroup", "size", "weightLbs",
+        "purebred", "breedLabel", "source", "orgName", "sourceUrl", "sourceLabel",
+        "city", "state", "zip", "lat", "lng", "fee", "feeIncludes", "photoKey",
+        "fixed", "vaccinated", "microchipped", "houseTrained", "goodKids",
+        "goodDogs", "goodCats", "energy", "coatNotes", "idealHome", "reason",
+        "bio", "notBreederConfirmed", "isPublic", "ownerId", "createdAt"
+      ]
+    },
+    "Favorite": {
+      "title": "Saved American Eskimo Favorite",
+      "description": "A user's private saved shortlist entry for an adoptable American Eskimo listing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "listingId": { "type": "string", "maxLength": 100 },
+        "dogName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "listingId", "dogName", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Adoption Inquiry",
+      "description": "A private adoption inquiry sent by a signed-in user for a specific American Eskimo listing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "senderEmail": { "type": "string", "maxLength": 160 },
+        "listingId": { "type": "string", "maxLength": 100 },
+        "dogName": { "type": "string", "maxLength": 60 },
+        "orgName": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "userLocation": { "type": "string", "maxLength": 100 },
+        "distanceMiles": { "type": "number", "minimum": 0, "maximum": 6000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "senderName", "senderEmail", "listingId", "dogName", "orgName", "message", "userLocation", "distanceMiles", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/listings/{listingId}": {
+      "schema": "Listing",
+      "description": "Publicly browsable non-breeder American Eskimo adoption listings; authenticated users may publish and manage their own listings."
+    },
+    "/favorites/{favoriteId}": {
+      "schema": "Favorite",
+      "description": "Per-user private shortlist of saved American Eskimo listings, scoped to ownerId."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Per-user private adoption inquiries submitted to shelters, rescues, or individual owners, scoped to ownerId."
+    }
+  }
+}

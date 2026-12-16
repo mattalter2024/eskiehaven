@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBUxTviNqVGYwfLlRRsu-HOfws7r2kfXIY",
+  "appId": "1:750227480437:web:0d56cff6747e75be9a3d3c",
+  "authDomain": "eskiehaven-adopt-2026.firebaseapp.com",
+  "messagingSenderId": "750227480437",
+  "projectId": "eskiehaven-adopt-2026",
+  "projectNumber": "750227480437",
+  "storageBucket": "eskiehaven-adopt-2026.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "eskiehaven-db"
+}

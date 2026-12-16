@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EskieHaven — American Eskimo Adoption &amp; Rehoming Finder (No Breeders)</title>
+  <meta name="description" content="Find adoptable American Eskimo Dogs from verified animal shelters, breed rescues, and screened individual rehoming owners near you — strictly no breeders." />
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #0ea5e9;
+      --link: #0369a1;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #0284c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #162033;
+        --sidebar: #111827;
+        --border: #263248;
+        --card-border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #2dd4bf;
+        --primary-foreground: #042f2e;
+        --secondary: #1e293b;
+        --secondary-foreground: #f1f5f9;
+        --accent: #38bdf8;
+        --link: #38bdf8;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #38bdf8;
+      }
+    }
+
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { margin: 0; background-color: var(--background); color: var(--foreground); min-height: 100vh; font-size: 0.875rem; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    button, input, select, textarea { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
+    button { background-color: transparent; background-image: none; }
+    img, svg, canvas { display: block; vertical-align: middle; }
+    img { max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: inherit; }
+
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none !important; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .top-1\/2 { top: 50%; }
+    .top-2\.5 { top: 0.625rem; }
+    .top-3 { top: 0.75rem; }
+    .bottom-2\.5 { bottom: 0.625rem; }
+    .bottom-3 { bottom: 0.75rem; }
+    .bottom-4 { bottom: 1rem; }
+    .left-2\.5 { left: 0.625rem; }
+    .left-3 { left: 0.75rem; }
+    .right-2\.5 { right: 0.625rem; }
+    .right-3 { right: 0.75rem; }
+    .right-4 { right: 1rem; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    .m-0 { margin: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-auto { margin-top: auto; }
+    .p-0 { padding: 0; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-8 { padding: 2rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.2 { padding-top: 0.05rem; padding-bottom: 0.05rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .pl-9 { padding-left: 2.25rem; }
+    .pr-3 { padding-right: 0.75rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-3 { padding-top: 0.75rem; }
+
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+
+    .w-2 { width: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-3 { width: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-6 { width: 1.5rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-44 { width: 11rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .max-w-\[340px\] { max-width: 340px; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-6xl { max-width: 72rem; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3 { height: 0.75rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-6 { height: 1.5rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-full { height: 100%; }
+    .max-h-\[90vh\] { max-height: 90vh; }
+    .max-h-\[92vh\] { max-height: 92vh; }
+    .aspect-\[4\/3\] { aspect-ratio: 4 / 3; }
+    .aspect-\[16\/10\] { aspect-ratio: 16 / 10; }
+
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .text-center { text-align: center; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .underline { text-decoration: underline; }
+    .no-underline { text-decoration: none; }
+    .hover\:underline:hover { text-decoration: underline; }
+
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--link\)\] { color: var(--link); }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--content\)\] { background-color: var(--content); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--card\)\]\/90 { background-color: color-mix(in srgb, var(--card) 90%, transparent); }
+    .bg-\[var\(--card\)\]\/92 { background-color: color-mix(in srgb, var(--card) 92%, transparent); }
+    .bg-\[var\(--card\)\]\/95 { background-color: color-mix(in srgb, var(--card) 95%, transparent); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+
+    .border { border-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .hover\:border-\[var\(--primary\)\]:hover { border-color: var(--primary); }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-t-2xl { border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.18), 0 4px 6px -4px rgba(0,0,0,0.12); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); }
+    .backdrop-blur { backdrop-filter: blur(8px); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); }
+    .opacity-70 { opacity: 0.7; }
+    .hover\:opacity-85:hover { opacity: 0.85; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .object-cover { object-fit: cover; }
+    .cursor-pointer { cursor: pointer; }
+    .pointer-events-none { pointer-events: none; }
+
+    .eh-card {
+      background-color: var(--card);
+      border: 1px solid var(--card-border);
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .eh-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.28);
+    }
+    .eh-surface {
+      background-color: var(--content);
+      border: 1px solid var(--border);
+    }
+    .eh-input {
+      background-color: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .eh-input::placeholder { color: var(--placeholder); }
+    .eh-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .eh-pill {
+      background-color: var(--background);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+      transition: all 130ms ease;
+      cursor: pointer;
+    }
+    .eh-pill:hover { color: var(--foreground); border-color: var(--primary); }
+    .eh-pill[aria-pressed="true"], .eh-pill.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .eh-btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      transition: opacity 130ms ease, transform 100ms ease;
+      cursor: pointer;
+    }
+    .eh-btn-primary:hover { opacity: 0.92; }
+    .eh-btn-primary:active { transform: scale(0.99); }
+    .eh-btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      transition: border-color 130ms ease, opacity 130ms ease;
+      cursor: pointer;
+    }
+    .eh-btn-secondary:hover { border-color: var(--primary); }
+
+    .badge-shelter {
+      background-color: color-mix(in srgb, var(--chart-1) 16%, transparent);
+      color: var(--chart-1);
+      border: 1px solid color-mix(in srgb, var(--chart-1) 35%, transparent);
+    }
+    .badge-rescue {
+      background-color: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .badge-individual {
+      background-color: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .badge-verified {
+      background-color: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
+    }
+    .badge-blocked {
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+
+    input[type="range"].eh-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+    }
+    input[type="range"].eh-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"].eh-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(3px);
+    }
+
+    @media (min-width: 640px) {
+      .sm\:inline { display: inline; }
+      .sm\:hidden { display: none !important; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:rounded-2xl { border-radius: 1rem; }
+      .sm\:max-w-xl { max-width: 36rem; }
+      .sm\:max-w-2xl { max-width: 42rem; }
+      .sm\:w-52 { width: 13rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .md\:col-span-5 { grid-column: span 5 / span 5; }
+      .md\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)] bg-[var(--content)]" aria-hidden="true">
+          <svg class="w-5 h-5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4L7 2l-2 6-1 4c0 5 3.6 9 8 9s8-4 8-9l-1-4-2-6-4 2h-2z"/>
+            <circle cx="9.5" cy="12" r="1" fill="currentColor"/>
+            <circle cx="14.5" cy="12" r="1" fill="currentColor"/>
+            <path d="M10.5 15.5c.8.8 2.2.8 3 0"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)] leading-tight">EskieHaven</h1>
+            <button id="btn-policy" type="button" class="badge-verified inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer hover:opacity-85" title="Learn how breeders are strictly excluded">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span>Zero Breeders</span>
+            </button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">American Eskimo adoption from shelters, breed rescues &amp; individual rehoming</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-saved-toggle" type="button" class="eh-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium" aria-pressed="false">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Saved</span>
+          <span id="saved-count" class="px-1.5 py-0.2 rounded-full text-xs bg-[var(--background)] border border-[var(--border)] tabular-nums">0</span>
+        </button>
+
+        <button id="btn-my-inquiries" type="button" class="hidden eh-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>Inquiries</span>
+          <span id="inquiries-count" class="px-1.5 py-0.2 rounded-full text-xs bg-[var(--background)] border border-[var(--border)] tabular-nums">0</span>
+        </button>
+
+        <button id="btn-open-post" type="button" class="eh-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="hidden sm:inline">Rehome an Eskie</span>
+          <span class="sm:hidden">Post</span>
+        </button>
+
+        <div id="auth-area" class="flex items-center gap-2">
+          <button id="btn-signin" type="button" class="eh-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium">
+            Sign in with Google
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <!-- Auth / Browser Preview Helper Banner (shown only if popup blocked or embedded iframe) -->
+    <div id="auth-banner" role="alert" class="hidden eh-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span id="auth-banner-text" class="text-[var(--foreground)]"></span>
+      <a id="auth-banner-link" href="#" target="_blank" rel="noopener noreferrer" class="eh-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Open in Browser to Sign In</a>
+    </div>
+
+    <!-- Location & Distance Radius Bar -->
+    <section aria-label="Location and Distance Radius" class="eh-card rounded-xl p-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+        <div class="lg:col-span-5 space-y-1.5">
+          <label for="location-input" class="block text-xs font-semibold text-[var(--foreground)]">
+            Your Location (US ZIP or City, State)
+          </label>
+          <div class="flex gap-2">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <input id="location-input" type="text" value="Seattle, WA" placeholder="e.g. 98101, Denver, Austin, 10001..." autocomplete="off" list="city-suggestions" class="eh-input w-full pl-9 pr-3 py-2 rounded-lg text-sm" />
+              <datalist id="city-suggestions"></datalist>
+            </div>
+            <button id="btn-set-location" type="button" class="eh-btn-primary px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0">Update</button>
+            <button id="btn-geolocate" type="button" class="eh-btn-secondary px-2.5 py-2 rounded-lg text-xs font-medium shrink-0 inline-flex items-center gap-1" title="Use browser GPS location">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+              <span class="hidden sm:inline">Near Me</span>
+            </button>
+          </div>
+          <p id="location-status" class="text-xs text-[var(--muted-foreground)]">Centered on Seattle, WA (47.61°N, 122.33°W)</p>
+        </div>
+
+        <div class="lg:col-span-7 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="radius-slider" class="text-xs font-semibold text-[var(--foreground)]">Search Radius</label>
+            <div class="flex items-center gap-2">
+              <span id="radius-readout" class="text-xs font-semibold text-[var(--primary)] tabular-nums">Within 250 miles</span>
+              <button id="btn-nationwide" type="button" class="eh-pill px-2.5 py-0.5 rounded-full text-xs" aria-pressed="false">Nationwide</button>
+            </div>
+          </div>
+          <input id="radius-slider" type="range" min="15" max="1000" step="5" value="250" class="eh-range w-full" aria-label="Search radius in miles" />
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick radius presets">
+              <button type="button" class="radius-preset eh-pill px-2.5 py-0.5 rounded-full text-xs tabular-nums" data-radius="25">25 mi</button>
+              <button type="button" class="radius-preset eh-pill px-2.5 py-0.5 rounded-full text-xs tabular-nums" data-radius="50">50 mi</button>
+              <button type="button" class="radius-preset eh-pill px-2.5 py-0.5 rounded-full text-xs tabular-nums" data-radius="100">100 mi</button>
+              <button type="button" class="radius-preset eh-pill px-2.5 py-0.5 rounded-full text-xs tabular-nums active" data-radius="250">250 mi</button>
+              <button type="button" class="radius-preset eh-pill px-2.5 py-0.5 rounded-full text-xs tabular-nums" data-radius="500">500 mi</button>
+            </div>
+            <button id="btn-toggle-radar" type="button" class="eh-btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium" aria-expanded="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span id="radar-toggle-label">Hide Radius Map</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Filters Row: Source, Sex, Age Groups -->
+      <div class="pt-3 border-t border-[var(--border)] flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by non-breeder source">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Source:</span>
+            <button type="button" class="source-filter eh-pill px-3 py-1 rounded-full text-xs active" data-source="all" aria-pressed="true">All Non-Breeder</button>
+            <button type="button" class="source-filter eh-pill px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5" data-source="shelter" aria-pressed="false">
+              <span class="w-2 h-2 rounded-full inline-block" style="background: var(--chart-1)"></span>Shelters
+            </button>
+            <button type="button" class="source-filter eh-pill px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5" data-source="rescue" aria-pressed="false">
+              <span class="w-2 h-2 rounded-full inline-block" style="background: var(--success)"></span>Breed Rescues
+            </button>
+            <button type="button" class="source-filter eh-pill px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5" data-source="individual" aria-pressed="false">
+              <span class="w-2 h-2 rounded-full inline-block" style="background: var(--warning)"></span>Individuals
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5" role="group" aria-label="Filter by sex">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Sex:</span>
+            <button type="button" class="sex-filter eh-pill px-3 py-1 rounded-full text-xs active" data-sex="any" aria-pressed="true">Any</button>
+            <button type="button" class="sex-filter eh-pill px-3 py-1 rounded-full text-xs" data-sex="Male" aria-pressed="false">♂ Male</button>
+            <button type="button" class="sex-filter eh-pill px-3 py-1 rounded-full text-xs" data-sex="Female" aria-pressed="false">♀ Female</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by age group">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Age Group:</span>
+            <button type="button" class="age-filter eh-pill px-3 py-1 rounded-full text-xs active" data-age="all" aria-pressed="true">All Ages</button>
+            <button type="button" class="age-filter eh-pill px-3 py-1 rounded-full text-xs" data-age="Puppy" aria-pressed="false">Puppy (&lt;1 yr)</button>
+            <button type="button" class="age-filter eh-pill px-3 py-1 rounded-full text-xs" data-age="Young" aria-pressed="false">Young (1–3 yrs)</button>
+            <button type="button" class="age-filter eh-pill px-3 py-1 rounded-full text-xs" data-age="Adult" aria-pressed="false">Adult (3–7 yrs)</button>
+            <button type="button" class="age-filter eh-pill px-3 py-1 rounded-full text-xs" data-age="Senior" aria-pressed="false">Senior (7+ yrs)</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-more-filters" type="button" class="eh-btn-secondary inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium" aria-expanded="false">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+              <span>More Filters</span>
+              <span id="extra-filter-badge" class="hidden px-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs tabular-nums">0</span>
+            </button>
+            <button id="btn-reset-filters" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <div id="more-filters-panel" class="hidden pt-3 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1.5">
+            <label for="size-select" class="block text-xs font-medium text-[var(--muted-foreground)]">Eskie Size Variety</label>
+            <select id="size-select" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs">
+              <option value="all">All American Eskimo Sizes</option>
+              <option value="Toy">Toy (9–12 in, 6–10 lb)</option>
+              <option value="Miniature">Miniature (12–15 in, 10–20 lb)</option>
+              <option value="Standard">Standard (15–19 in, 20–35 lb)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="purity-select" class="block text-xs font-medium text-[var(--muted-foreground)]">Breed Focus</label>
+            <select id="purity-select" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs">
+              <option value="all">Purebred Eskies &amp; Eskie Mixes</option>
+              <option value="purebred">Purebred American Eskimo Only</option>
+              <option value="mix">American Eskimo Mixes Only</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="block text-xs font-medium text-[var(--muted-foreground)]">Home &amp; Care Traits</span>
+            <div class="flex flex-wrap gap-2 pt-0.5">
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="trait-kids" type="checkbox" class="accent-[var(--primary)]" /> Good w/ Kids</label>
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="trait-dogs" type="checkbox" class="accent-[var(--primary)]" /> Good w/ Dogs</label>
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="trait-cats" type="checkbox" class="accent-[var(--primary)]" /> Good w/ Cats</label>
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="trait-housetrained" type="checkbox" class="accent-[var(--primary)]" /> House-trained</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Distance Radius Radar & Stats -->
+    <section id="radar-section" aria-label="Distance Radius Map" class="eh-card rounded-xl p-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div class="relative w-full max-w-[340px] aspect-[4/3]">
+            <canvas id="radius-canvas" class="w-full h-full rounded-lg cursor-pointer block" aria-label="Interactive distance radius map showing matching American Eskimos"></canvas>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-2 text-center">Click any plotted dot to inspect that American Eskimo</p>
+        </div>
+
+        <div class="md:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Distance Radius Overview</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Straight-line mileage calculated from your chosen location</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1)"></span>Shelter</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--success)"></span>Breed Rescue</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--warning)"></span>Individual</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="eh-surface rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">In Radius</div>
+              <div id="stat-total" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="eh-surface rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">Shelters</div>
+              <div id="stat-shelters" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--chart-1)">0</div>
+            </div>
+            <div class="eh-surface rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">Breed Rescues</div>
+              <div id="stat-rescues" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--success)">0</div>
+            </div>
+            <div class="eh-surface rounded-lg p-3">
+              <div class="text-xs text-[var(--muted-foreground)]">Individuals</div>
+              <div id="stat-individuals" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--warning)">0</div>
+            </div>
+          </div>
+
+          <div class="eh-surface rounded-lg p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--foreground)]">Search Live Non-Breeder Registries for <span id="live-loc-label">Seattle, WA</span></span>
+              <span class="text-xs text-[var(--muted-foreground)]">Opens external rescue portals</span>
+            </div>
+            <div id="external-links" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <section aria-label="Adoptable American Eskimos" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <h2 id="results-heading" class="text-base font-bold text-[var(--foreground)]">Loading American Eskimos...</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Verified shelter, 501(c)(3) rescue, and individual rehoming listings</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="keyword-search" type="search" placeholder="Search name, city, traits..." class="eh-input px-3 py-1.5 rounded-lg text-xs w-44 sm:w-52" />
+          <select id="sort-select" aria-label="Sort results" class="eh-input px-2.5 py-1.5 rounded-lg text-xs">
+            <option value="distance">Sort: Nearest First</option>
+            <option value="age-asc">Sort: Youngest First</option>
+            <option value="age-desc">Sort: Senior First</option>
+            <option value="fee-asc">Sort: Lowest Fee</option>
+            <option value="recent">Sort: Newly Listed</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dogs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div id="empty-state" class="hidden eh-card rounded-xl p-8 text-center space-y-3">
+        <div class="text-base font-semibold text-[var(--foreground)]">No American Eskimos found within this exact radius &amp; filter combo</div>
+        <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
+          Try widening your distance radius, switching to Nationwide, or checking Heart Bandits &amp; Eskie Rescuers United (both coordinate volunteer transport!).
+        </p>
+        <div class="flex flex-wrap justify-center gap-2 pt-1">
+          <button id="btn-widen-radius" type="button" class="eh-btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Widen to Nationwide</button>
+          <button id="btn-clear-all" type="button" class="eh-btn-secondary px-4 py-2 rounded-lg text-xs font-medium">Reset All Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="eh-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+      <div>
+        <strong class="text-[var(--foreground)]">Why EskieHaven excludes breeders:</strong>
+        Every listing is limited to municipal shelters, 501(c)(3) American Eskimo rescues, or screened private owners rehoming a single companion pet — never commercial kennels or breeding litters.
+      </div>
+      <div class="shrink-0 text-xs">Adopt, foster, or rehome responsibly.</div>
+    </footer>
+  </main>
+
+  <!-- Dog Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="eh-card w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl shadow-2xl">
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- My Inquiries Modal -->
+  <div id="inquiries-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="inquiries-title">
+    <div class="eh-card w-full max-w-lg rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="inquiries-title" class="text-base font-bold text-[var(--foreground)]">My Sent Adoption Inquiries</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Saved privately to your account</p>
+        </div>
+        <button id="btn-close-inquiries" type="button" class="eh-btn-secondary px-2.5 py-1 rounded-lg text-xs">Close</button>
+      </div>
+      <div id="inquiries-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Zero-Breeder Policy Modal -->
+  <div id="policy-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="policy-title">
+    <div class="eh-card w-full max-w-lg rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="policy-title" class="text-base font-bold text-[var(--foreground)]">Our Strict Zero-Breeder Guarantee</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">How EskieHaven keeps shelters, rescues &amp; honest rehomers separate from breeders</p>
+        </div>
+        <button id="btn-close-policy" type="button" class="eh-btn-secondary px-2.5 py-1 rounded-lg text-xs">Close</button>
+      </div>
+      <ul class="space-y-2.5 text-xs text-[var(--foreground)]">
+        <li class="eh-surface rounded-lg p-3">
+          <strong class="block mb-0.5" style="color: var(--chart-1)">1. Municipal &amp; Nonprofit Animal Shelters</strong>
+          <span class="text-[var(--muted-foreground)]">Public shelters and Humane Societies taking in stray or owner-surrendered American Eskimos.</span>
+        </li>
+        <li class="eh-surface rounded-lg p-3">
+          <strong class="block mb-0.5" style="color: var(--success)">2. 501(c)(3) Breed-Specific Rescues</strong>
+          <span class="text-[var(--muted-foreground)]">Foster-based American Eskimo rescues (such as Heart Bandits &amp; Eskie Rescuers United) with full vet care, temperament checks, and return-to-rescue contracts.</span>
+        </li>
+        <li class="eh-surface rounded-lg p-3">
+          <strong class="block mb-0.5" style="color: var(--warning)">3. Screened Individual Rehoming</strong>
+          <span class="text-[var(--muted-foreground)]">Private families rehoming an existing pet due to life circumstances (relocation, allergies, deployment, health). Automatically blocked if selling litters, offering breeding rights, or charging commercial breeder prices.</span>
+        </li>
+      </ul>
+      <div class="badge-blocked rounded-lg p-3 text-xs">
+        <strong>Never Permitted:</strong> Commercial breeders, backyard litters, "AKC breeding rights" sales, pet brokers, or repeat puppy sellers.
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Listing Modal -->
+  <div id="post-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="post-title">
+    <div class="eh-card w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="post-title" class="text-base font-bold text-[var(--foreground)]">List an American Eskimo for Adoption / Rehoming</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">For shelters, 501(c)(3) rescues, or individuals rehoming a companion dog (zero breeders)</p>
+        </div>
+        <button id="btn-close-post" type="button" class="eh-btn-secondary px-2.5 py-1 rounded-lg text-xs">Close</button>
+      </div>
+
+      <form id="post-form" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="post-name" class="block text-xs font-medium mb-1">Dog's Name *</label>
+            <input id="post-name" required maxlength="60" type="text" placeholder="e.g. Yuki" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label for="post-source" class="block text-xs font-medium mb-1">Listing Source *</label>
+            <select id="post-source" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs">
+              <option value="individual">Individual Owner (Rehoming Personal Pet)</option>
+              <option value="shelter">Animal Shelter / Humane Society</option>
+              <option value="rescue">501(c)(3) Breed Rescue</option>
+              <option value="breeder">Commercial / Home Breeder</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="post-sex" class="block text-xs font-medium mb-1">Sex *</label>
+            <select id="post-sex" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs">
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+            </select>
+          </div>
+          <div>
+            <label for="post-age-group" class="block text-xs font-medium mb-1">Age Group *</label>
+            <select id="post-age-group" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs">
+              <option value="Puppy">Puppy (&lt;1 yr)</option>
+              <option value="Young" selected>Young (1–3 yrs)</option>
+              <option value="Adult">Adult (3–7 yrs)</option>
+              <option value="Senior">Senior (7+ yrs)</option>
+            </select>
+          </div>
+          <div>
+            <label for="post-size" class="block text-xs font-medium mb-1">Eskie Size *</label>
+            <select id="post-size" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs">
+              <option value="Toy">Toy</option>
+              <option value="Miniature" selected>Miniature</option>
+              <option value="Standard">Standard</option>
+            </select>
+          </div>
+          <div>
+            <label for="post-fee" class="block text-xs font-medium mb-1">Adoption Fee ($) *</label>
+            <input id="post-fee" required type="number" min="0" max="800" value="150" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="post-location" class="block text-xs font-medium mb-1">City, State or ZIP *</label>
+            <input id="post-location" required maxlength="80" type="text" placeholder="e.g. Portland, OR or 97205" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label for="post-org" class="block text-xs font-medium mb-1">Your Name / Shelter Name *</label>
+            <input id="post-org" required maxlength="100" type="text" placeholder="e.g. Maya K. (Private Owner)" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label for="post-source-url" class="block text-xs font-medium mb-1">Source Page URL (optional — shelter, rescue, or rehoming link)</label>
+          <input id="post-source-url" maxlength="500" type="url" placeholder="https://rehome.adoptapet.com/ or shelter adoption page" class="eh-input w-full px-3 py-1.5 rounded-lg text-xs" />
+        </div>
+
+        <div>
+          <label for="post-reason" class="block text-xs font-medium mb-1">Rehoming Reason or Intake Story *</label>
+          <textarea id="post-reason" required maxlength="600" rows="2" placeholder="Why is this Eskie looking for a new home? Mention temperament, routine, and vet care..." class="eh-input w-full px-3 py-1.5 rounded-lg text-xs"></textarea>
+        </div>
+
+        <div class="eh-surface rounded-lg p-3 space-y-2">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Anti-Breeder Verification Checklist</div>
+          <label class="flex items-start gap-2 text-xs cursor-pointer">
+            <input id="chk-not-breeder" type="checkbox" class="mt-0.5 accent-[var(--primary)]" />
+            <span>I confirm this dog is <strong>not</strong> from a breeder, puppy mill, or commercial litter, and no breeding rights are being sold.</span>
+          </label>
+          <label class="flex items-start gap-2 text-xs cursor-pointer">
+            <input id="chk-fixed" type="checkbox" class="mt-0.5 accent-[var(--primary)]" checked />
+            <span>Spayed/neutered (or accompanied by a mandatory shelter/rescue spay-neuter contract).</span>
+          </label>
+        </div>
+
+        <div id="post-error" class="hidden badge-blocked rounded-lg p-3 text-xs"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-post" type="button" class="eh-btn-secondary px-4 py-2 rounded-lg text-xs font-medium">Cancel</button>
+          <button type="submit" class="eh-btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Run Screening &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 eh-card px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium border border-[var(--primary)]"></div>
+
+  <script type="module" src="/client.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@ import (
 //go:embed web/index.html
 var embeddedApp []byte
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 func main() {
 	host := flag.String("host", "127.0.0.1", "Host interface to bind the local web server")
