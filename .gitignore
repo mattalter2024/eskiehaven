@@ -1,0 +1,6 @@
+dist/
+.tools/
+eskiehaven
+eskiehaven.exe
+.DS_Store
+Thumbs.db
